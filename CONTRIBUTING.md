@@ -171,7 +171,8 @@ The baseline lists findings by file path. When you move or rename a file that ha
 
 ## Good to know
 
-- **A red check does not block a merge.** A maintainer reads the result and decides. Explain each failure in the PR description.
+- **A PR can merge only when its checks pass.** GitHub blocks the merge until "CI passed" and "Check baseline growth" pass on the last commit of the PR. When a check fails, repair it, or ask for help in the PR.
+- **Do not put `[skip ci]` in a commit message of your PR.** When the last commit of a PR has it, no check runs, and the PR cannot merge until a new commit comes.
 - **The first run of a new PR can be slower,** because the cache is empty. A Cypress job can log "Unable to reserve cache". This is harmless.
 - **Each ESLint run prints "Browserslist: caniuse-lite is outdated".** You can ignore it. Do not run the command that it suggests in your PR, because the command changes `package-lock.json`.
 - **CI does not check your commit messages or the PR title.** The local hook checks the commit messages. See [Commit Message and PR Title Format](README.md#commit-message-and-pr-title-format).
@@ -182,9 +183,9 @@ The baseline lists findings by file path. When you move or rename a file that ha
 
 ## For maintainers
 
-- **Merge only with a green run on the last commit of the PR.** Open the tab "Checks" of the PR. GitHub also shows the button "Merge" for a PR that has no run, or that has a red check.
-- **A PR that is behind `main` was tested with an old `main`.** When `main` changed files that the PR uses, get a new run before the merge.
-- **How to get a new run:** ask the author for a push, or close and reopen the PR. For a PR of an outside contributor, the run waits for an approval, also when a maintainer reopens the PR. The workflow "PR pre-check" approves it when the [pre-check result](#the-pre-check-result-on-the-pr) is `CLEAN`. For `REVIEW`, read the findings first, then approve the run.
+- **`main` requires the checks.** The ruleset "main: required checks" (Settings, Rules, Rulesets) blocks the merge of a PR until "CI passed" and "Check baseline growth" from GitHub Actions passed on its last commit, and the PR is up to date with `main`. It also blocks each direct push to `main`, also for admins. Nobody is on its bypass list. In an emergency, an admin sets the ruleset to "Disabled".
+- **A PR that is behind `main` cannot merge.** Use the button "Update branch" on the PR, or `gh pr update-branch <number> -R Greenstand/treetracker-web-map-client`. It adds a merge of `main` to the branch of the author and starts a new run. The author must pull before the next push. It needs "Allow edits by maintainers" on the PR. Without it, ask the author to update the branch.
+- **How to get a new run for a PR that is not behind:** ask the author for a push, or close and reopen the PR with a short comment, because the author gets the notifications "closed" and "reopened". For a PR of an outside contributor, the run waits for an approval, also when a maintainer reopens the PR. The workflow "PR pre-check" approves it when the [pre-check result](#the-pre-check-result-on-the-pr) is `CLEAN`. For `REVIEW`, read the findings first, then approve the run.
 - **Who waits for an approval:** the repo setting "Approval for running fork pull request workflows from contributors" (Settings, Actions, General) is "Require approval for all external contributors". So each CI run of a PR from an outside contributor waits: a person who is not a member of the Greenstand organization and has no role on this repo. This is also true after a merged PR. Members of the organization and people with a role on this repo never wait. To read the setting: `gh api repos/Greenstand/treetracker-web-map-client/actions/permissions/fork-pr-contributor-approval`.
 - **The checks on `main`:** each merge starts them, and a run also starts each night. To start them by hand, use the Actions tab (workflow "CI checks", button "Run workflow", branch `main`), or run `gh workflow run pull-request-ci.yml --ref main`.
 - **Do not put `[skip ci]` in a merge commit message.** With it, GitHub starts no workflow for the merge. Then the checks do not run on `main`, and a merge that must make a release makes none. A merge without a release commit type builds and deploys nothing, so it does not need `[skip ci]`.
