@@ -1,3 +1,63 @@
+> This file ends at version 2.10.13. For each later version, see the
+> [GitHub releases](https://github.com/Greenstand/treetracker-web-map-client/releases).
+
+## [2.10.13](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.12...v2.10.13) (2026-11-22)
+
+
+### Bug Fixes
+
+* **map:** keep the map view when the core finds no initial view ([4194bd9](https://github.com/Greenstand/treetracker-web-map-client/commit/4194bd9e9a030b097085f104a23c96f6cd7e4d2d)), closes [#914](https://github.com/Greenstand/treetracker-web-map-client/issues/914) [#1874](https://github.com/Greenstand/treetracker-web-map-client/issues/1874)
+
+## [2.10.12](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.11...v2.10.12) (2026-11-22)
+
+
+### Bug Fixes
+
+* **admin:** turn the admin pages off unless ADMIN_PAGES_ENABLED is true ([6ace79a](https://github.com/Greenstand/treetracker-web-map-client/commit/6ace79af89a5f3ab594bcb06ea94d4fc114b914b))
+
+## [2.10.11](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.10...v2.10.11) (2026-11-22)
+
+
+### Bug Fixes
+
+* **layout:** choose the admin layout by the route, not by the address ([4a2de33](https://github.com/Greenstand/treetracker-web-map-client/commit/4a2de336a7da572e02d15c83dff83dcf23fe9766))
+
+## [2.10.10](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.9...v2.10.10) (2026-11-21)
+
+
+### Bug Fixes
+
+* **analytics:** load Google Analytics with the runtime id ([bd439a5](https://github.com/Greenstand/treetracker-web-map-client/commit/bd439a57b8a2a5cedead32f9c31ac7ce1c53face))
+
+## [2.10.9](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.8...v2.10.9) (2026-11-21)
+
+
+### Bug Fixes
+
+* **env:** serve the Google Analytics id in the runtime env ([1f96edc](https://github.com/Greenstand/treetracker-web-map-client/commit/1f96edc2b6404f61061478f98b8431a7369c3264))
+
+## [2.10.8](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.7...v2.10.8) (2026-11-19)
+
+
+### Bug Fixes
+
+* **log:** keep the version line visible in production ([fa18172](https://github.com/Greenstand/treetracker-web-map-client/commit/fa1817266474b8154956c55bf3da94042ef65ce0))
+* **log:** print only errors in production ([0624f69](https://github.com/Greenstand/treetracker-web-map-client/commit/0624f69b3fc37f4d93276a608d2d5f0aeb3b6df8))
+
+## [2.10.7](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.6...v2.10.7) (2026-11-18)
+
+
+### Bug Fixes
+
+* **config:** use a relative path for the default navbar logo ([549a1e4](https://github.com/Greenstand/treetracker-web-map-client/commit/549a1e482427453b710b664927751c6c3c1b0963))
+
+## [2.10.6](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.5...v2.10.6) (2026-11-18)
+
+
+### Bug Fixes
+
+* **api:** move the runtime-env test out of the pages folder ([9508b16](https://github.com/Greenstand/treetracker-web-map-client/commit/9508b16de4cd0f95b5fb79a4a3d7ce9b77d74d15))
+
 ## [2.10.5](https://github.com/Greenstand/treetracker-web-map-client/compare/v2.10.4...v2.10.5) (2026-10-22)
 
 
