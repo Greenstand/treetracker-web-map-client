@@ -155,6 +155,17 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Node.js version of .nvmrc of main. Without it, npm uses the
+      # runner's Node.js, and devEngines in package.json stops npm on a
+      # version outside its range. No cache (see the next step).
+      # https://github.com/actions/setup-node
+      - name: Set up Node.js
+        if: steps.find.outputs.number != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
       # No cache: a cache can hold files of another run. No install scripts.
       - name: Install the packages of main
         if: steps.find.outputs.number != ''

@@ -100,6 +100,15 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      # The Node.js version of .nvmrc for npm version. Without it, npm uses
+      # the runner's Node.js, and devEngines in package.json stops npm on a
+      # version outside its range. No cache.
+      # https://github.com/actions/setup-node
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
       # package.json on main has a neutral version. The app prints the version
       # of package.json, so the image gets the released version.
       - name: Set the released version in package.json
