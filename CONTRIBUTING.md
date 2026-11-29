@@ -37,7 +37,7 @@ npm run cypress:run:fast
 
 **Integration tests on your computer:** `npm run cypress:run:fast` starts its own Next.js server on port 3000. Stop `npm run dev`, or any other server on port 3000, before you run it. The script uses Electron, the browser that comes with Cypress, and records no videos. CI uses Chrome 156, in the Docker image that `.github/workflows/pull-request-ci.yml` names.
 
-**Node.js version:** use Node.js 20 or later. CI uses Node.js 24. On Node.js 16 and 18, `npm ci` stops with the error "notsup", because some ESLint packages need a newer Node.js.
+**Node.js version:** use Node.js 22 or 24. CI uses the version in the file `.nvmrc` (24). With [nvm](https://github.com/nvm-sh/nvm), run `nvm use` in the repo folder. Node.js 26 does not work yet: the Next.js server stops at the first page. So on Node.js 26, `npm ci` and `npm run` stop at once with the error `EBADDEVENGINES` (the field `devEngines` in `package.json` sets the range). On Node.js 16 and 18, `npm ci` stops with the error "notsup", because some ESLint packages need a newer Node.js.
 
 ## The baseline
 

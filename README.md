@@ -53,7 +53,7 @@ Open each PR against `main`. Releases and deploys come from `main`.
 
 ## Development Environment Quick Start
 
-Use Node.js 20 or later. CI uses Node.js 24. See [CONTRIBUTING.md](CONTRIBUTING.md). [Node Version Manager](https://github.com/nvm-sh/nvm) is an excellent tool for quickly installing and selecting Node releases.
+Use Node.js 22 or 24. Node.js 26 does not work yet. CI uses the version in the file `.nvmrc`: with [Node Version Manager](https://github.com/nvm-sh/nvm), run `nvm use` to get it. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 1. Make sure all npm modules are installed for client.
 
