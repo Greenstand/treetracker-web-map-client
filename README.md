@@ -53,7 +53,7 @@ Open each PR against `main`. Releases and deploys come from `main`.
 
 ## Development Environment Quick Start
 
-Use Node.js 20 or later. CI uses Node.js 24. See [CONTRIBUTING.md](CONTRIBUTING.md). [Node Version Manager](https://github.com/nvm-sh/nvm) is an excellent tool for quickly installing and selecting Node releases.
+Use Node.js 22 or 24. Node.js 26 does not work yet. CI uses the version in the file `.nvmrc`: with [Node Version Manager](https://github.com/nvm-sh/nvm), run `nvm use` to get it. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 1. Make sure all npm modules are installed for client.
 
@@ -366,6 +366,8 @@ fix(server): send cors headers
 ### Releases and Versions
 
 The commit messages decide the releases. A merge to `main` with a `fix` or a `feat` commit makes a new release: [semantic-release](https://github.com/semantic-release/semantic-release) selects the version, puts a tag such as `v2.10.14` on the commit, builds the images, and deploys them to the dev environment. A merge without such a commit makes no release. A deploy to production is a manual step of a maintainer.
+
+The workflow `.github/workflows/dev-build-release.yaml` makes the release. It runs only for a push to a release branch of `.releaserc.json`. When you change those branches, change the list in the workflow too. Two runs of one branch never run at the same time. When two merges come close together, one release can contain both.
 
 Where you find a version:
 
