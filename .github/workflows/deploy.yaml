@@ -28,18 +28,31 @@ jobs:
     name: Deploy 
     runs-on: ubuntu-latest
     steps:
-      - name: Info
+      # Each value reaches a script only through "env:". The first step
+      # checks the version and the environment, before any other step uses them.
+      - name: Check the inputs
         run: |
-          echo "version: ${{ github.event.inputs.version }}"
-          echo "env: ${{ github.event.inputs.env }}"
+          echo "version: $VERSION_TO_DEPLOY"
+          echo "env: $ENV_TO_DEPLOY"
+          if [[ ! "$VERSION_TO_DEPLOY" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::version must be a version without a leading v, for example 1.0.0 or 2.3.0-feature1.5."
+            exit 1
+          fi
+          case "$ENV_TO_DEPLOY" in
+            dev | test | prod) ;;
+            *)
+              echo "::error::env must be dev, test or prod."
+              exit 1
+              ;;
+          esac
+        env:
+          VERSION_TO_DEPLOY: ${{ inputs.version }}
+          ENV_TO_DEPLOY: ${{ inputs.env }}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # set ref with input, add prefix 'refs/tags/' if it is a tag
           ref: ${{format('v{0}', github.event.inputs.version)}}
           persist-credentials: false
-      - name: git configure
-        run: |
-          git config --global url."https://${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf ssh://git@github.com
       - name: Use Node.js 18.x
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -54,9 +67,9 @@ jobs:
         run: |
           echo "::debug:: begin preparing...";
           echo "::debug:: version to deploy: $VERSION_TO_DEPLOY";
-          echo "::debug:: env to deploy: ${{ github.event.inputs.env }}";
+          echo "::debug:: env to deploy: $ENV_TO_DEPLOY";
           ls -a
-          node <<EOF >> $GITHUB_OUTPUT
+          node <<'EOF' >> "$GITHUB_OUTPUT"
             const releaseJson = require("./.releaserc.json");        
             const version = 'v' + process.env.VERSION_TO_DEPLOY
             const m = version.match(/^v\d+\.\d+.\d+(-([\w-\/\.]+)\.\d+)?$/)
@@ -79,16 +92,24 @@ jobs:
           VERSION_TO_DEPLOY: ${{ github.event.inputs.version }}
           ENV_TO_DEPLOY: ${{ github.event.inputs.env }}
       - name: Print channel
-        run: echo ${{ steps.channel.outputs.CHANNEL }}
+        run: echo "$CHANNEL"
+        env:
+          CHANNEL: ${{ steps.channel.outputs.CHANNEL }}
       - name: Run kustomize
-        run: (cd ${{ steps.channel.outputs.CHANNEL == 'master' && 'deployment' || format('deployment-{0}',steps.channel.outputs.CHANNEL) }}/base && ../../kustomize edit set image greenstand/${{ github.event.repository.name }}:${{github.event.inputs.version}})
+        run: (cd "$FOLDER/base" && ../../kustomize edit set image "greenstand/${REPO}:${VERSION_TO_DEPLOY}")
+        env:
+          FOLDER: ${{ steps.channel.outputs.CHANNEL == 'master' && 'deployment' || format('deployment-{0}', steps.channel.outputs.CHANNEL) }}
+          REPO: ${{ github.event.repository.name }}
+          VERSION_TO_DEPLOY: ${{ inputs.version }}
       - name: Resolve the secrets name
         run: echo "SECRET_KEY=$( echo `node -e 'console.log({dev:"DEV_DIGITALOCEAN_TOKEN",prod:"DIGITALOCEAN_PRODUCTION_TOKEN",test:"TEST_DIGITALOCEAN_TOKEN"}[process.env.ENV_TO_DEPLOY])'`)" >> $GITHUB_OUTPUT
         id: do_secrets_name
         env:
           ENV_TO_DEPLOY: ${{ github.event.inputs.env }}
       - name: Print digitalocean token name
-        run: echo ${{ steps.do_secrets_name.outputs.SECRET_KEY }}
+        run: echo "$SECRET_KEY"
+        env:
+          SECRET_KEY: ${{ steps.do_secrets_name.outputs.SECRET_KEY }}
       - name: Install doctl for kubernetes
         uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f # v2.5.2
         with:
@@ -99,9 +120,11 @@ jobs:
         env:
           ENV_TO_DEPLOY: ${{ github.event.inputs.env }}
       - name: Print cluster name
-        run: echo ${{ steps.cluster_secrets_name.outputs.SECRET_KEY }}
+        run: echo "$SECRET_KEY"
+        env:
+          SECRET_KEY: ${{ steps.cluster_secrets_name.outputs.SECRET_KEY }}
       - name: Save DigitalOcean kubeconfig
-        run: doctl kubernetes cluster kubeconfig save $CLUSTER_NAME
+        run: doctl kubernetes cluster kubeconfig save "$CLUSTER_NAME"
         env:
           CLUSTER_NAME: ${{ secrets[ steps.cluster_secrets_name.outputs.SECRET_KEY ] }}
       - name: Resolve overlay name
@@ -110,6 +133,12 @@ jobs:
           ENV_TO_DEPLOY: ${{ github.event.inputs.env }}
         id: overlay_folder
       - name: Print overlay folder
-        run: echo ${{ steps.overlay_folder.outputs.OVERLAY_FOLDER }}
+        run: echo "$OVERLAY_FOLDER"
+        env:
+          OVERLAY_FOLDER: ${{ steps.overlay_folder.outputs.OVERLAY_FOLDER }}
       - name: Update kubernetes resources
-        run: ./kustomize build ${{ steps.channel.outputs.CHANNEL == 'master' && 'deployment' || format('deployment-{0}',steps.channel.outputs.CHANNEL) }}/overlays/${{ steps.overlay_folder.outputs.OVERLAY_FOLDER}} | kubectl apply -n ${{ secrets.K8S_NAMESPACE }} --wait -f -
+        run: ./kustomize build "$FOLDER/overlays/$OVERLAY_FOLDER" | kubectl apply -n "$K8S_NAMESPACE" --wait -f -
+        env:
+          FOLDER: ${{ steps.channel.outputs.CHANNEL == 'master' && 'deployment' || format('deployment-{0}', steps.channel.outputs.CHANNEL) }}
+          OVERLAY_FOLDER: ${{ steps.overlay_folder.outputs.OVERLAY_FOLDER }}
+          K8S_NAMESPACE: ${{ secrets.K8S_NAMESPACE }}
