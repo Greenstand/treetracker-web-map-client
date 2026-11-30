@@ -24,6 +24,19 @@ async function getInitialViewWithRetry(map) {
 }
 
 /**
+ * The minimum zoom of the map (2 in the map core 2.7.4; its tree layer has the
+ * same minimum). The view of the map core can be below it: on a phone, trees
+ * that are far apart give zoom level 1, and Leaflet flyTo() does not keep the
+ * zoom inside the limits of the map. Then the map shows no tree.
+ *
+ * @param {any} map - the map core instance (treetracker-web-map-core)
+ * @returns {number} 0 before the map is mounted
+ */
+function mapMinZoom(map) {
+  return map.map?.getMinZoom() ?? 0;
+}
+
+/**
  * Move the map to the view of the trees that the filter selects.
  *
  * The map core rejects when it cannot find that view: the webmap API has no
@@ -31,9 +44,11 @@ async function getInitialViewWithRetry(map) {
  * core knows (an organization without `map_name`). Then the map keeps its
  * current view, and the page does not get an unhandled rejection (#1874).
  *
+ * The map never zooms out further than its minimum zoom.
+ *
  * @param {any} map - the map core instance (treetracker-web-map-core)
  * @param {{ minZoom?: number }} [options] - minZoom: the map does not zoom out
- *   further than this level
+ *   further than this level, when it is higher than the minimum zoom of the map
  */
 export default async function gotoInitialView(map, { minZoom = 0 } = {}) {
   let view;
@@ -43,6 +58,6 @@ export default async function gotoInitialView(map, { minZoom = 0 } = {}) {
     log.warn('no initial view for the map, keep the current view:', error);
     return;
   }
-  const zoomLevel = Math.max(view.zoomLevel, minZoom);
+  const zoomLevel = Math.max(view.zoomLevel, minZoom, mapMinZoom(map));
   await map.gotoView(view.center.lat, view.center.lon, zoomLevel);
 }

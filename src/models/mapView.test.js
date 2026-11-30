@@ -1,10 +1,19 @@
 import log from 'loglevel';
 import gotoInitialView from './mapView';
 
-function fakeMap(getInitialView) {
+/**
+ * @param {(...args: any[]) => any} getInitialView
+ * @param {{ mapMinZoom?: number }} [options] - mapMinZoom: the minimum zoom of
+ *   the Leaflet map; without it, the map is not mounted
+ */
+function fakeMap(getInitialView, { mapMinZoom } = {}) {
   return {
     getInitialView: jest.fn(getInitialView),
     gotoView: jest.fn(() => Promise.resolve()),
+    // the Leaflet map of the map core, after map.mount()
+    ...(mapMinZoom === undefined
+      ? {}
+      : { map: { getMinZoom: () => mapMinZoom } }),
   };
 }
 
@@ -31,6 +40,37 @@ describe('gotoInitialView', () => {
       expect(map.gotoView).toHaveBeenCalledWith(-3.36, 36.84, expected);
     },
   );
+
+  // Leaflet flyTo() does not keep the zoom inside the limits of the map. On a
+  // phone, the view of trees that are far apart can have zoom level 1. That is
+  // below the minimum zoom of the map and of its tree layer (2), so the map
+  // shows no tree.
+  it.each([
+    [1, 2],
+    [2, 2],
+    [9, 9],
+  ])(
+    'with the minimum zoom 2 of the map, moves to zoom level %p as %p',
+    async (zoomLevel, expected) => {
+      const map = fakeMap(
+        () =>
+          Promise.resolve({ center: { lat: -3.36, lon: 36.84 }, zoomLevel }),
+        { mapMinZoom: 2 },
+      );
+      await gotoInitialView(map);
+      expect(map.gotoView).toHaveBeenCalledWith(-3.36, 36.84, expected);
+    },
+  );
+
+  it('uses minZoom when it is higher than the minimum zoom of the map', async () => {
+    const map = fakeMap(
+      () =>
+        Promise.resolve({ center: { lat: -3.36, lon: 36.84 }, zoomLevel: 1 }),
+      { mapMinZoom: 2 },
+    );
+    await gotoInitialView(map, { minZoom: 3 });
+    expect(map.gotoView).toHaveBeenCalledWith(-3.36, 36.84, 3);
+  });
 
   // The map core 2.7.4 uses one canceller for all its requests. When its
   // request for the nearest tree starts while the request of
