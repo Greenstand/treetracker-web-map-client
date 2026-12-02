@@ -50,8 +50,9 @@ function parseMapName(domain) {
 }
 
 // fail fast instead of hanging ISR renders (fallback: 'blocking') when the
-// query API is unresponsive
-const API_TIMEOUT_MS = 15000;
+// query API is unresponsive. Some valid answers take more than 15 s, for
+// example the trees list of a very large organization.
+const API_TIMEOUT_MS = 20000;
 
 /*
   to request the default API server
