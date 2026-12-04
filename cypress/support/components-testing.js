@@ -17,6 +17,7 @@
 // require('./commands')
 import './commands';
 
+import { mount } from '@cypress/react';
 import WebFont from 'webfontloader';
 
 WebFont.load({
@@ -24,3 +25,5 @@ WebFont.load({
     families: ['Lato', 'Montserrat'],
   },
 });
+
+Cypress.Commands.add('mount', mount);
