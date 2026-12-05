@@ -1,6 +1,7 @@
 import axios from 'axios';
 import log from 'loglevel';
 import {
+  API_TIMEOUT_MS,
   hideLastName,
   formatDateString,
   parseDomain,
@@ -133,6 +134,23 @@ describe('requestAPI', () => {
       url: 'https://example.org/organizations/11',
       code: 'ERR_BAD_RESPONSE',
     });
+  });
+
+  it('waits 20 s for the answer of the API', async () => {
+    jest.spyOn(log, 'warn').mockImplementation(() => {});
+    const get = jest.spyOn(axios, 'get').mockResolvedValue({ data: { id: 1 } });
+    try {
+      await expect(requestAPI('/trees/1')).resolves.toEqual({ id: 1 });
+      expect(get).toHaveBeenCalledWith(expect.stringMatching(/\/trees\/1$/), {
+        timeout: 20000,
+      });
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
+  it('gives the same wait to the requests of models/api', () => {
+    expect(API_TIMEOUT_MS).toBe(20000);
   });
 });
 
