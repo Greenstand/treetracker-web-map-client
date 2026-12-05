@@ -1,5 +1,13 @@
+import axios from 'axios';
 import log from 'loglevel';
-import { getOrgLinks } from './api';
+import {
+  getCountryByLatLon,
+  getOrgLinks,
+  getOrganizationById,
+  getSpeciesByWalletId,
+  getTokenById,
+  getWalletById,
+} from './api';
 import { requestAPI } from './utils';
 
 jest.mock('./utils', () => ({
@@ -72,4 +80,47 @@ describe('getOrgLinks', () => {
     expect(result.partialErrors).toEqual([]);
     expect(result).not.toHaveProperty('associatedPlanters');
   });
+});
+
+describe('failed requests', () => {
+  beforeEach(() => {
+    jest.spyOn(log, 'error').mockImplementation(() => {});
+    jest.spyOn(log, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['getOrganizationById', () => getOrganizationById(11)],
+    ['getCountryByLatLon', () => getCountryByLatLon(1, 2)],
+    ['getWalletById', () => getWalletById('w')],
+    ['getSpeciesByWalletId', () => getSpeciesByWalletId('w')],
+    ['getTokenById', () => getTokenById('t')],
+  ])(
+    '%s logs one short line, not the axios error object',
+    async (name, call) => {
+      const err = Object.assign(
+        new Error('Request failed with status code 502'),
+        {
+          response: { status: 502 },
+          config: { url: 'https://example.org/api' },
+          request: { socket: {} },
+          code: 'ERR_BAD_RESPONSE',
+        },
+      );
+      jest.spyOn(axios, 'get').mockRejectedValue(err);
+
+      await expect(call()).rejects.toBe(err);
+
+      expect(log.error).toHaveBeenCalledTimes(1);
+      expect(log.error).toHaveBeenCalledWith(`[${name}] failed`, {
+        message: 'Request failed with status code 502',
+        status: 502,
+        url: 'https://example.org/api',
+        code: 'ERR_BAD_RESPONSE',
+      });
+    },
+  );
 });

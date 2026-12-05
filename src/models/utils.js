@@ -54,6 +54,15 @@ function parseMapName(domain) {
 // example the trees list of a very large organization.
 const API_TIMEOUT_MS = 20000;
 
+function describeError(e) {
+  return {
+    message: e?.message || String(e),
+    status: e?.response?.status ?? null,
+    url: e?.config?.url ?? null,
+    code: e?.code ?? null,
+  };
+}
+
 /*
   to request the default API server
 */
@@ -72,7 +81,7 @@ async function requestAPI(url) {
     log.warn('url:', urlFull, 'took:', Date.now() - begin);
     return data;
   } catch (ex) {
-    log.error('ex:', ex);
+    log.error('[requestAPI] failed', describeError(ex));
     throw ex;
   }
 }
@@ -231,15 +240,6 @@ function nextPathBaseDecode(path, base) {
 }
 
 const ERROR_REVALIDATE_SECONDS = 30;
-
-function describeError(e) {
-  return {
-    message: e?.message || String(e),
-    status: e?.response?.status ?? null,
-    url: e?.config?.url ?? null,
-    code: e?.code ?? null,
-  };
-}
 
 /*
   wrap getStaticProps/getServerSideProps so a failed fetch renders a degraded
