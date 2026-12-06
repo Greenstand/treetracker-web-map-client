@@ -47,11 +47,6 @@
       "count": 1
     }
   },
-  "src/__tests__/api/runtime-env.test.js": {
-    "@eslint-community/eslint-comments/require-description": {
-      "count": 2
-    }
-  },
   "src/components/App.js": {
     "@eslint-community/eslint-comments/require-description": {
       "count": 5
@@ -436,16 +431,6 @@
     },
     "sonarjs/no-dead-store": {
       "count": 1
-    }
-  },
-  "src/models/runtimeEnv.js": {
-    "@eslint-community/eslint-comments/require-description": {
-      "count": 1
-    }
-  },
-  "src/models/runtimeEnv.test.js": {
-    "@eslint-community/eslint-comments/require-description": {
-      "count": 3
     }
   },
   "src/models/utils.js": {

@@ -26,9 +26,9 @@ function run(req) {
 
 function evaluate(body) {
   const fakeWindow = {};
-  // eslint-disable-next-line no-new-func
+  // eslint-disable-next-line no-new-func -- the test runs the script that the route sends
   new Function('window', body)(fakeWindow);
-  // eslint-disable-next-line no-underscore-dangle
+  // eslint-disable-next-line no-underscore-dangle -- the global that /api/runtime-env sets
   return fakeWindow.__RUNTIME_ENV__;
 }
 
@@ -41,6 +41,7 @@ describe('/api/runtime-env', () => {
     process.env.NEXT_PUBLIC_TILE_SERVER_WEBMAP_API =
       'https://example.invalid/webmap/';
     process.env.NEXT_PUBLIC_GA_ID = 'G-TEST123';
+    process.env.NEXT_PUBLIC_TIMELINE_ENABLED = 'true';
     process.env.FAKE_SECRET = 'hunter2';
   });
 
@@ -65,6 +66,7 @@ describe('/api/runtime-env', () => {
       NEXT_PUBLIC_TILE_SERVER_SUBDOMAINS: 'a,b',
       NEXT_PUBLIC_TILE_SERVER_WEBMAP_API: 'https://example.invalid/webmap/',
       NEXT_PUBLIC_GA_ID: 'G-TEST123',
+      NEXT_PUBLIC_TIMELINE_ENABLED: 'true',
     });
   });
 
