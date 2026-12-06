@@ -209,6 +209,52 @@ describe('wrapper', () => {
     await expect(getStaticProps({ params: {} })).resolves.toBe(result);
   });
 
+  it('stores a page with a failed part for 30 s, not for the override', async () => {
+    const getStaticProps = wrapper(() =>
+      Promise.resolve({
+        props: {
+          organization: {
+            id: 1,
+            partialErrors: [
+              {
+                resource: 'featuredTrees',
+                message: 'timeout of 20000ms exceeded',
+                status: null,
+                url: '/trees?organization_id=1&limit=20&offset=0',
+                code: 'ECONNABORTED',
+              },
+            ],
+          },
+        },
+        revalidate: 43200,
+      }),
+    );
+    const result = await getStaticProps({ params: { organizationid: '1' } });
+    expect(result.revalidate).toBe(30);
+    expect(result.props.organization.partialErrors).toHaveLength(1);
+  });
+
+  it('keeps the revalidate of a page with no failed part', async () => {
+    const getStaticProps = wrapper(() =>
+      Promise.resolve({
+        props: { organization: { id: 1, partialErrors: [] } },
+        revalidate: 43200,
+      }),
+    );
+    const result = await getStaticProps({ params: { organizationid: '1' } });
+    expect(result.revalidate).toBe(43200);
+  });
+
+  it('adds no revalidate to a page with a failed part when isr is false', async () => {
+    const result = { props: { planter: { partialErrors: [{}] } } };
+    const getServerSideProps = wrapper(() => Promise.resolve(result), {
+      isr: false,
+    });
+    await expect(getServerSideProps({})).resolves.toEqual({
+      props: { planter: { partialErrors: [{}] } },
+    });
+  });
+
   it('returns notFound on a 404', async () => {
     const getStaticProps = wrapper(() => {
       throw axiosError(404);
