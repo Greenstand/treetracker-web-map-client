@@ -241,16 +241,30 @@ function nextPathBaseDecode(path, base) {
 
 const ERROR_REVALIDATE_SECONDS = 30;
 
+// true when a prop of the page has a failed part, for example the
+// organization of getOrgLinks with partialErrors
+function hasPartialErrors(props) {
+  return Object.values(props ?? {}).some(
+    (value) => value?.partialErrors?.length > 0,
+  );
+}
+
 /*
   wrap getStaticProps/getServerSideProps so a failed fetch renders a degraded
   page (props.loadError) instead of an empty-props page.
+  A page with a failed part (partialErrors) is kept for the same short time
+  as a failed page, so that it repairs soon after the API answers again.
   Use { isr: false } for getServerSideProps, which doesn't accept revalidate.
 */
 const wrapper =
   (callback, { isr = true } = {}) =>
   async (context) => {
     try {
-      return await callback(context);
+      const result = await callback(context);
+      if (isr && hasPartialErrors(result?.props)) {
+        return { ...result, revalidate: ERROR_REVALIDATE_SECONDS };
+      }
+      return result;
     } catch (e) {
       const info = describeError(e);
       if (info.status === 404) return { notFound: true };
