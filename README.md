@@ -31,6 +31,7 @@
     - [husky](#husky)
     - [Lint-Staged](#lint-staged)
     - [Commit Message and PR Title Format](#commit-message-and-pr-title-format)
+  - [Runtime switches](#runtime-switches)
 - [Troubleshooting](#troubleshooting)
   - [Can not install Cypress in some area.](#can-not-install-cypress-in-some-area)
   - [Other resource from Greenstand](#other-resource-from-greenstand)
@@ -377,6 +378,17 @@ Where you find a version:
 - **The images:** the tags of [`greenstand/treetracker-web-map-client`](https://hub.docker.com/r/greenstand/treetracker-web-map-client/tags) on Docker Hub.
 
 `package.json` on `main` always has the version `0.0.0-development`, and a local build shows that value. The release puts the real version into each image. `CHANGELOG.md` ends at version 2.10.13.
+
+## Runtime switches
+
+Some parts of the site are off unless a value is set in the environment of the running container. A change of the value needs a new start of the pod, not a new image.
+
+| Value | Default | What it turns on |
+| --- | --- | --- |
+| `NEXT_PUBLIC_TIMELINE_ENABLED` | off | The Timeline control (the date filter of the map) on the home page and `/top`. Only the exact text `true` turns it on. It is off because the tile server on production does not answer its filter yet. |
+| `ADMIN_PAGES_ENABLED` | off | The admin pages (`/admin`, `/admin/global`, `/admin/theme`). Only the exact text `true` turns them on. |
+
+To turn a switch on in an environment, add the value to the `env` list of its deployment (for example `deployment/overlays/prod/deployment.yaml`), then deploy the current version again.
 
 # Troubleshooting
 

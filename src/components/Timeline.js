@@ -17,6 +17,7 @@ import { useMapContext } from 'mapContext';
 import Icon from './common/CustomIcon';
 import { useMobile } from '../hooks/globalHooks';
 import TimeIcon from '../images/icons/time.svg';
+import { isTimelineEnabled } from '../models/runtimeEnv';
 import { nextPathBaseDecode } from '../models/utils';
 
 function CustomInput({ label, inputRef, inputProps, InputProps }) {
@@ -68,7 +69,7 @@ function MobileDatePicker({ value, onChange }) {
   );
 }
 
-function Timeline() {
+function TimelineControl() {
   const router = useRouter();
   const isMobile = useMobile();
   const [showPicker, setShowPicker] = useState(false);
@@ -116,125 +117,138 @@ function Timeline() {
     map.setFilters({ timeline: `${startFormatted}_${endFormatted}` });
   }, [timeFrame]);
 
+  if (!isGlobalPage) return null;
+
   return (
-    isGlobalPage && (
-      <>
-        {isError && (
-          <Alert
-            severity="error"
-            sx={{
-              position: 'absolute',
-              zIndex: '9999',
-              top: '20px',
-              left: '20px',
-              alignItems: 'center',
-            }}
-          >
-            Start date must be before end date
-          </Alert>
-        )}
-        <Paper
-          elevation={7}
+    <>
+      {isError && (
+        <Alert
+          severity="error"
           sx={{
             position: 'absolute',
-            zIndex: ['996', '9999'], // 996 is same as used for zoom buttons
-            bottom: '0px',
-            left: '0px',
-            margin: '20px',
-            mb: isMobile ? 'calc(2rem + 25px)' : null, // currently based on the zoom buttons
-            pr: showPicker && '15px',
+            zIndex: '9999',
+            top: '20px',
+            left: '20px',
+            alignItems: 'center',
+          }}
+        >
+          Start date must be before end date
+        </Alert>
+      )}
+      <Paper
+        elevation={7}
+        sx={{
+          position: 'absolute',
+          zIndex: ['996', '9999'], // 996 is same as used for zoom buttons
+          bottom: '0px',
+          left: '0px',
+          margin: '20px',
+          mb: isMobile ? 'calc(2rem + 25px)' : null, // currently based on the zoom buttons
+          pr: showPicker && '15px',
+          height: 52,
+          borderRadius: 4,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: 1,
+          boxSizing: 'border-box',
+        }}
+      >
+        <Box
+          onClick={togglePicker}
+          sx={{
             height: 52,
+            width: 52,
             borderRadius: 4,
+            background: 'none',
+            WebkitTapHighlightColor: 'transparent',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            gap: 1,
-            boxSizing: 'border-box',
+            cursor: 'pointer',
           }}
         >
-          <Box
-            onClick={togglePicker}
+          <Icon
+            icon={TimeIcon}
+            width={22}
             sx={{
-              height: 52,
-              width: 52,
-              borderRadius: 4,
-              background: 'none',
-              WebkitTapHighlightColor: 'transparent',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              cursor: 'pointer',
+              '& path': {
+                fill: ({ palette }) => palette.primary.main,
+              },
             }}
-          >
-            <Icon
-              icon={TimeIcon}
-              width={22}
+          />
+        </Box>
+        {showPicker && (
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Box
               sx={{
-                '& path': {
-                  fill: ({ palette }) => palette.primary.main,
-                },
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
               }}
-            />
-          </Box>
-          {showPicker && (
-            <LocalizationProvider dateAdapter={AdapterDateFns}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-              >
-                {!isMobile ? (
-                  <>
-                    <DesktopDatePicker
-                      value={timeFrame.start}
-                      onChange={(newValue) =>
-                        handleDatePickerChange(newValue, 'start')
-                      }
-                      label="Start"
-                    />
-                    <Divider sx={{ height: 36 }} orientation="vertical" />
-                    <DesktopDatePicker
-                      value={timeFrame.end}
-                      onChange={(newValue) =>
-                        handleDatePickerChange(newValue, 'end')
-                      }
-                      label="End"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <MobileDatePicker
-                      value={timeFrame.start}
-                      onChange={(newValue) =>
-                        handleDatePickerChange(newValue, 'start')
-                      }
-                      label="Start"
-                    />
-                    <Typography
-                      sx={{
-                        color: 'text.primary',
-                      }}
-                    >
-                      to
-                    </Typography>
-                    <MobileDatePicker
-                      value={timeFrame.end}
-                      onChange={(newValue) =>
-                        handleDatePickerChange(newValue, 'end')
-                      }
-                      label="End"
-                    />
-                  </>
-                )}
-              </Box>
-            </LocalizationProvider>
-          )}
-        </Paper>
-      </>
-    )
+            >
+              {!isMobile ? (
+                <>
+                  <DesktopDatePicker
+                    value={timeFrame.start}
+                    onChange={(newValue) =>
+                      handleDatePickerChange(newValue, 'start')
+                    }
+                    label="Start"
+                  />
+                  <Divider sx={{ height: 36 }} orientation="vertical" />
+                  <DesktopDatePicker
+                    value={timeFrame.end}
+                    onChange={(newValue) =>
+                      handleDatePickerChange(newValue, 'end')
+                    }
+                    label="End"
+                  />
+                </>
+              ) : (
+                <>
+                  <MobileDatePicker
+                    value={timeFrame.start}
+                    onChange={(newValue) =>
+                      handleDatePickerChange(newValue, 'start')
+                    }
+                    label="Start"
+                  />
+                  <Typography
+                    sx={{
+                      color: 'text.primary',
+                    }}
+                  >
+                    to
+                  </Typography>
+                  <MobileDatePicker
+                    value={timeFrame.end}
+                    onChange={(newValue) =>
+                      handleDatePickerChange(newValue, 'end')
+                    }
+                    label="End"
+                  />
+                </>
+              )}
+            </Box>
+          </LocalizationProvider>
+        )}
+      </Paper>
+    </>
   );
+}
+
+// The control is off unless the runtime value NEXT_PUBLIC_TIMELINE_ENABLED is
+// 'true' (see isTimelineEnabled). The check runs after the mount, so the
+// server HTML and the first client render are the same (no control).
+function Timeline() {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    setEnabled(isTimelineEnabled());
+  }, []);
+
+  return enabled ? <TimelineControl /> : null;
 }
 
 export default Timeline;

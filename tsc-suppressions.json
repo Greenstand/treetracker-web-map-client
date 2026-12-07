@@ -132,16 +132,10 @@
   "src/components/Layout.js": {
     "TS2339": {
       "count": 2
-    },
-    "TS2786": {
-      "count": 1
     }
   },
   "src/components/LayoutEmbed.js": {
     "TS2339": {
-      "count": 1
-    },
-    "TS2786": {
       "count": 1
     }
   },
@@ -151,9 +145,6 @@
     },
     "TS2769": {
       "count": 2
-    },
-    "TS2786": {
-      "count": 1
     }
   },
   "src/components/LeaderBoard.js": {
