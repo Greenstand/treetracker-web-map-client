@@ -19,8 +19,11 @@ export default function SearchFilter() {
   const isEmbed = useEmbed();
 
   function handleSearchClick() {
-    // jump to search page using next router
-    router.push(`/search?keyword=${keyword}${isEmbed ? '&embed=true' : ''}`);
+    // jump to search page using next router; the router encodes each value
+    router.push({
+      pathname: '/search',
+      query: isEmbed ? { keyword, embed: 'true' } : { keyword },
+    });
   }
 
   function handleChange(e) {
@@ -94,7 +97,14 @@ export default function SearchFilter() {
     >
       {keywordPlaceholder && (
         <Box sx={{}}>
-          <Link href={`/search?keyword=${keywordPlaceholder}`}>Back</Link>
+          <Link
+            href={{
+              pathname: '/search',
+              query: { keyword: keywordPlaceholder },
+            }}
+          >
+            Back
+          </Link>
         </Box>
       )}
       {mode === 'search' && (
