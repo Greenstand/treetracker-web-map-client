@@ -1,7 +1,6 @@
 import { Box, Divider, Grid, Typography, Avatar } from '@mui/material';
 import Portal from '@mui/material/Portal';
 import log from 'loglevel';
-import { marked } from 'marked';
 import moment from 'moment';
 import { useRouter } from 'next/router';
 import React, { useEffect, useMemo } from 'react';
@@ -13,6 +12,7 @@ import ImpactSection from 'components/ImpactSection';
 import PlanterQuote from 'components/PlanterQuote';
 import ProfileAvatar from 'components/ProfileAvatar';
 import ProfileCover from 'components/ProfileCover';
+import ProfileText from 'components/ProfileText';
 import TreeSpeciesCard from 'components/TreeSpeciesCard';
 import Crumbs from 'components/common/Crumbs';
 import CustomCard from 'components/common/CustomCard';
@@ -33,6 +33,7 @@ import { useMapContext } from 'mapContext';
 import { getOrganizationById, getOrgLinks } from 'models/api';
 import gotoInitialView from 'models/mapView';
 import * as pathResolver from 'models/pathResolver';
+import profileTextHtml from 'models/profileText';
 import { getLocationString, getContinent, wrapper } from 'models/utils';
 
 export default function Organization(props) {
@@ -482,35 +483,23 @@ export default function Organization(props) {
               >
                 About the Organization
               </Typography>
-              <Typography variant="body2" mt={7}>
-                <Box
-                  component="span"
-                  dangerouslySetInnerHTML={{
-                    __html: marked.parse(organization.about || 'NO DATA YET'),
-                  }}
-                />
-              </Typography>
+              <ProfileText html={organization.aboutHtml} mt={7} />
             </article>
             <article>
               <Typography variant="h4" sx={{ mt: { xs: 10, md: 16 } }}>
                 Mission
               </Typography>
-              <Typography variant="body2" mt={7}>
-                <Box
-                  component="span"
-                  sx={{
-                    mt: [80 / 8, 80 / 4],
-                    fontFamily: 'Lato',
-                    fontWeight: 400,
-                    fontSize: '20px',
-                    lineHeight: '28px',
-                    letterSpacing: '0.04em',
-                  }}
-                  dangerouslySetInnerHTML={{
-                    __html: marked.parse(organization.mission || 'NO DATA YET'),
-                  }}
-                />
-              </Typography>
+              <ProfileText
+                html={organization.missionHtml}
+                mt={7}
+                textSx={{
+                  fontFamily: 'Lato',
+                  fontWeight: 400,
+                  fontSize: '20px',
+                  lineHeight: '28px',
+                  letterSpacing: '0.04em',
+                }}
+              />
             </article>
           </ErrorBoundary>
           <Divider
@@ -545,10 +534,16 @@ async function serverSideData(params) {
   const id = params.organizationid;
   const organization = await getOrganizationById(id);
   const orgLinks = await getOrgLinks(organization.links);
+  const [aboutHtml, missionHtml] = await Promise.all([
+    profileTextHtml(organization.about),
+    profileTextHtml(organization.mission),
+  ]);
   const props = {
     organization: {
       ...organization,
       ...orgLinks,
+      aboutHtml,
+      missionHtml,
     },
   };
   return props;

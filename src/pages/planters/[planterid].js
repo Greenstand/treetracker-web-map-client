@@ -7,7 +7,6 @@ import Grid from '@mui/material/Grid';
 import Portal from '@mui/material/Portal';
 import Typography from '@mui/material/Typography';
 import log from 'loglevel';
-import { marked } from 'marked';
 import moment from 'moment';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
@@ -18,6 +17,7 @@ import HeadTag from 'components/HeadTag';
 import ImpactSection from 'components/ImpactSection';
 import InformationCard1 from 'components/InformationCard1';
 import ProfileAvatar from 'components/ProfileAvatar';
+import ProfileText from 'components/ProfileText';
 import TreeSpeciesCard from 'components/TreeSpeciesCard';
 import Crumbs from 'components/common/Crumbs';
 import CustomCard from 'components/common/CustomCard';
@@ -39,6 +39,7 @@ import { getPlanterById, getOrgLinks } from 'models/api';
 import { makeStyles } from 'models/makeStyles';
 import gotoInitialView from 'models/mapView';
 import * as pathResolver from 'models/pathResolver';
+import profileTextHtml from 'models/profileText';
 import { getLocationString, getPlanterName, wrapper } from 'models/utils';
 
 // make styles for component with material-ui
@@ -519,17 +520,11 @@ export default function Planter(props) {
         >
           About the Planter
         </Typography>
-        <Typography
+        <ProfileText
+          html={planter.aboutHtml}
           sx={{ mt: [2.5, 5] }}
-          variant="body2"
           className={classes.textColor}
-        >
-          <span
-            dangerouslySetInnerHTML={{
-              __html: marked.parse(planter.about || 'NO DATA YET'),
-            }}
-          />
-        </Typography>
+        />
         <Divider
           varian="fullwidth"
           sx={{
@@ -565,8 +560,9 @@ async function serverSideData(params) {
   const id = params.planterid;
   const planter = await getPlanterById(id);
   const data = await getOrgLinks(planter.links);
+  const aboutHtml = await profileTextHtml(planter.about);
   return {
-    planter: { ...planter, ...data },
+    planter: { ...planter, ...data, aboutHtml },
   };
 }
 
