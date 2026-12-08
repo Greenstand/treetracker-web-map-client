@@ -202,11 +202,6 @@
       "count": 1
     }
   },
-  "src/components/SearchFilterMobile.js": {
-    "TS2322": {
-      "count": 1
-    }
-  },
   "src/components/Share.js": {
     "TS2339": {
       "count": 1
