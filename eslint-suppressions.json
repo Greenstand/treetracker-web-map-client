@@ -506,9 +506,6 @@
     "no-unused-vars": {
       "count": 1
     },
-    "react/no-danger": {
-      "count": 2
-    },
     "sonarjs/no-identical-expressions": {
       "count": 1
     }
@@ -527,9 +524,6 @@
       "count": 2
     },
     "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
-    "react/no-danger": {
       "count": 1
     }
   },
@@ -618,9 +612,6 @@
       "count": 2
     },
     "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
-    "react/no-danger": {
       "count": 1
     }
   }
