@@ -1,0 +1,81 @@
+# Code scanning with CodeQL: a static analysis that follows the data through
+# the code, from a source (for example a URL parameter) to a sink (for example
+# a server request or raw HTML). It scans the JavaScript code and the workflow
+# files. The results go to the "Security and quality" tab, and GitHub shows
+# the new alerts of a PR on the changed lines. CONTRIBUTING.md explains the
+# check.
+#
+# pr-pre-check.yml approves a waiting run of this workflow for a fork PR with
+# the result CLEAN. When you rename this file, change it there too.
+
+name: CodeQL
+
+# - pull_request: the changes of each PR to main.
+# - push: main after each merge. A PR compares its alerts with the last
+#   analysis of main.
+# - schedule: each week, so that new CodeQL queries also check code that did
+#   not change.
+# - workflow_dispatch: by hand, in the Actions tab or with
+#   "gh workflow run codeql.yml --ref main".
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  schedule:
+    # Monday 05:37 UTC. Not at the full hour: GitHub can delay runs at that time.
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+
+# read-only token by default; the job adds only what the upload needs
+permissions:
+  contents: read
+
+# A new run for a pull request stops the older run of the same pull request.
+# A run on main has no pull request number. It gets its own group, so no run
+# stops it.
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    # Without a limit, a job that hangs uses a runner for 6 hours.
+    timeout-minutes: 15
+    permissions:
+      contents: read # the checkout
+      # A PR from a fork gets a read-only token, but GitHub accepts the upload
+      # of a pull_request run.
+      security-events: write # the upload of the results to code scanning
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The default query suite. "none": CodeQL reads the files and runs no
+        # build and no code of the repo.
+        include:
+          - language: actions
+          - language: javascript-typescript
+
+    steps:
+      # https://github.com/actions/checkout
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # https://github.com/github/codeql-action
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Run the CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
