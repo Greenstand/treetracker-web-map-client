@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Map } from 'treetracker-web-map-core';
 import { useMapContext } from 'mapContext';
 import { getTreeById } from 'models/api';
+import guardNearestRequests from 'models/nearestGuard';
 import * as pathResolver from 'models/pathResolver';
 import { getEnv } from 'models/runtimeEnv';
 
@@ -174,6 +175,9 @@ function MapComponent() {
       queryApiServerUrl: process.env.NEXT_PUBLIC_API,
       filters: UNSET_FILTERS,
     });
+    // No nearest tree request at a fractional zoom, and no unhandled
+    // rejection when one fails (src/models/nearestGuard.js).
+    guardNearestRequests(map);
     // the route, not the address: the same check as in `pages/_app.js`
     const isAdmin = /^\/admin(\/|$)/.test(router.pathname);
     if (!isAdmin) {

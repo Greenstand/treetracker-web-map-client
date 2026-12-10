@@ -82,9 +82,9 @@ beforeEach(() => {
 });
 
 // When the map has no tree in its view, the map core asks the API for the
-// nearest tree. This request can fail with status 422 (a known defect of the
-// map core), and the failure stops the test with an unhandled promise
-// rejection. The tests answer "no nearest tree".
+// nearest tree. The tests answer "no nearest tree", so that they do not depend
+// on the API. (A failed request does not stop a test: src/models/nearestGuard.js
+// catches it.)
 beforeEach(() => {
   cy.intercept(/\/query\/gis\/location\/nearest\?/, {
     body: { nearest: null },
