@@ -40,7 +40,7 @@ export async function getOrganizationById(id) {
     log.warn('url:', url, 'took:', Date.now() - begin);
     return data;
   } catch (err) {
-    log.error(err);
+    log.error('[getOrganizationById] failed', describeError(err));
     throw err;
   }
 }
@@ -54,7 +54,7 @@ export async function getCountryByLatLon(lat, lon) {
     log.warn('url:', url, 'took:', Date.now() - begin);
     return data.countries[0];
   } catch (err) {
-    log.error(err);
+    log.error('[getCountryByLatLon] failed', describeError(err));
     throw err;
   }
 }
@@ -186,7 +186,7 @@ export async function getWalletById(id) {
     log.warn('url:', url, 'took:', Date.now() - begin);
     return data;
   } catch (err) {
-    log.error(err);
+    log.error('[getWalletById] failed', describeError(err));
     throw err;
   }
 }
@@ -201,7 +201,7 @@ export async function getSpeciesByWalletId(id) {
     log.warn('url:', url, 'took:', Date.now() - begin);
     return data;
   } catch (err) {
-    log.error(err);
+    log.error('[getSpeciesByWalletId] failed', describeError(err));
     throw err;
   }
 }
@@ -216,7 +216,7 @@ export async function getTokenById(id) {
     log.warn('url:', url, 'took:', Date.now() - begin);
     return data;
   } catch (err) {
-    log.error(err);
+    log.error('[getTokenById] failed', describeError(err));
     throw err;
   }
 }

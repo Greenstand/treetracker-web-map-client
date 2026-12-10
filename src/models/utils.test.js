@@ -55,12 +55,41 @@ describe('parseDomain', () => {
 });
 
 describe('requestAPI', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('should the request failed (code 404) with a wrong URL end point.', async () => {
     try {
       await requestAPI('wrong_end_point');
     } catch (ex) {
       expect(ex.message).toBeTruthy();
     }
+  });
+
+  it('logs one short line for a failed request, not the axios error object', async () => {
+    const err = Object.assign(
+      new Error('Request failed with status code 500'),
+      {
+        response: { status: 500 },
+        config: { url: 'https://example.org/organizations/11' },
+        request: { socket: {} },
+        code: 'ERR_BAD_RESPONSE',
+      },
+    );
+    jest.spyOn(axios, 'get').mockRejectedValue(err);
+    const errorSpy = jest.spyOn(log, 'error').mockImplementation(() => {});
+    jest.spyOn(log, 'warn').mockImplementation(() => {});
+
+    await expect(requestAPI('/organizations/11')).rejects.toBe(err);
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledWith('[requestAPI] failed', {
+      message: 'Request failed with status code 500',
+      status: 500,
+      url: 'https://example.org/organizations/11',
+      code: 'ERR_BAD_RESPONSE',
+    });
   });
 
   it('waits 20 s for the answer of the API', async () => {
