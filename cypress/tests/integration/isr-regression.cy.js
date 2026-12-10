@@ -13,6 +13,22 @@ import org from '../../../doc/examples/organizations/1.json';
 import planter from '../../../doc/examples/planters/940.json';
 import wallet from '../../../doc/examples/wallets/180Earth.json';
 
+function timedVisit(label, url) {
+  cy.visit(url, { failOnStatusCode: false });
+
+  cy.window().then((win) => {
+    const timing = win.performance.getEntriesByType('navigation')[0];
+
+    cy.task('log', {
+      label,
+      domContentLoaded: Math.round(
+        timing.domContentLoadedEventEnd - timing.startTime,
+      ),
+      load: Math.round(timing.loadEventEnd - timing.startTime),
+      response: Math.round(timing.responseEnd - timing.requestStart),
+    });
+  });
+}
 beforeEach(() => {
   clearNocks();
 });
@@ -20,7 +36,7 @@ beforeEach(() => {
 describe('ISR pages render after isrMemoryCacheSize:0 (PR #1824 regression)', () => {
   it('renders planter page', () => {
     prepareNocks({ planter });
-    cy.visit(`/planters/${planter.id}`, { failOnStatusCode: false });
+    timedVisit('planter', `/planters/${planter.id}`);
     cy.get('.MuiTypography-h2').contains(/sebastian g/i);
   });
 
@@ -30,7 +46,7 @@ describe('ISR pages render after isrMemoryCacheSize:0 (PR #1824 regression)', ()
       const url = Cypress.Blob.createObjectURL(blob);
       cy.fixture('tree186734').then((tree) => {
         prepareNocks({ tree: { ...tree, image_url: url } });
-        cy.visit(`/trees/${tree.id}`, { failOnStatusCode: false });
+        timedVisit('tree', `/trees/${tree.id}`);
         cy.contains(`${tree.id}`);
       });
     });
@@ -38,13 +54,17 @@ describe('ISR pages render after isrMemoryCacheSize:0 (PR #1824 regression)', ()
 
   it('renders organization page', () => {
     cy.fixture('images/organization.png').then((image) => {
-      const blob = Cypress.Blob.base64StringToBlob(image, 'images/png');
+      const blob = Cypress.Blob.base64StringToBlob(image, 'image/png');
       const photo_url = Cypress.Blob.createObjectURL(blob);
-      prepareNocks({ organization: { ...org, photo_url } });
+
+      prepareNocks({
+        organization: { ...org, photo_url },
+      });
+
+      timedVisit('organization', `/organizations/${org.id}`);
+      cy.url().should('include', '/organizations');
+      cy.contains(org.name);
     });
-    cy.visit(`/organizations/${org.id}`, { failOnStatusCode: false });
-    cy.url().should('include', '/organizations');
-    cy.contains(org.name);
   });
 
   it('renders wallet page', () => {
@@ -84,7 +104,7 @@ describe('ISR pages render after isrMemoryCacheSize:0 (PR #1824 regression)', ()
       statusCode: 200,
       body: { total: 0, offset: 0, limit: 20, trees: [] },
     });
-    cy.visit(`/wallets/${wallet.id}`, { failOnStatusCode: false });
+    timedVisit('wallet', `/wallets/${wallet.id}`);
     cy.get('.MuiTypography-h2')
       .eq(0)
       .contains(/Maynard.Stroman79/i);
@@ -114,7 +134,7 @@ describe('ISR pages render after isrMemoryCacheSize:0 (PR #1824 regression)', ()
       body: { wallets: [wallet] },
     });
     cy.intercept('GET', '**/countries/**', { statusCode: 200, body: leaders });
-    cy.visit('/top', { failOnStatusCode: false });
+    timedVisit('top', '/top');
     cy.contains('Featured trees');
     cy.contains('Tanzania');
   });

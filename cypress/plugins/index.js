@@ -62,9 +62,15 @@ module.exports = async (on, config) => {
     return config;
   }
 
-  const app = next({ dev: true });
+  const app = next({ dev: !config.env.production });
   const handleNextRequests = app.getRequestHandler();
+
+  const nextPrepareStart = Date.now();
   await app.prepare();
+
+  console.log(
+    `[Performance] Next.js app.prepare(): ${Date.now() - nextPrepareStart}ms`,
+  );
 
   const customServer = new http.Server((req, res) =>
     handleNextRequests(req, res),
@@ -88,15 +94,22 @@ module.exports = async (on, config) => {
   // register handlers for cy.task command
   // https://on.cypress.io/task
   on('task', {
+    log(message) {
+      console.log('[Cypress Timing]', message);
+      return null;
+    },
     clearNock() {
       nock.restore();
       nock.cleanAll();
+      mock.reset();
 
       return null;
     },
 
     nock({ hostname, method, path, statusCode, body }) {
-      nock.activate();
+      if (!nock.isActive()) {
+        nock.activate();
+      }
 
       console.log(
         'nock will: %s %s%s respond with %d %o',
@@ -134,10 +147,19 @@ module.exports = async (on, config) => {
       const url = `${hostname}${path}`;
       console.log('axios url:', url);
       mock.onGet(url).reply(statusCode, body);
+      if (path === '/trees/186734') {
+        console.log('[MONEY TREE MOCK]', {
+          url,
+          statusCode,
+          species_name: body.species_name,
+        });
+      }
       return null;
     },
     nocks({ hostname, routes }) {
-      nock.activate();
+      if (!nock.isActive()) {
+        nock.activate();
+      }
 
       let scope = nock(hostname);
 

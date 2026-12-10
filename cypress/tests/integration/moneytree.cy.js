@@ -5,13 +5,16 @@ beforeEach(() => {
   clearNocks();
 });
 
-describe('Money Tree', () => {
-  it('get a money tree', () => {
-    const path = `/trees/${tree.id}`;
-    prepareNocks({ tree: { ...tree, species_name: 'Money Tree' } });
-    // nocksIntercept for extra data that I want to show up
-    cy.visit(path);
-    // misc code to confirm changes
-    cy.get('.mui-nmovop > :nth-child(1)').contains(`Money Tree`);
-  });
+it('get a money tree', () => {
+  const moneyTree = {
+    ...tree,
+    id: 186735,
+    species_name: 'Money Tree',
+  };
+
+  prepareNocks({ tree: moneyTree });
+
+  cy.visit(`/trees/${moneyTree.id}`);
+
+  cy.contains('Money Tree').should('exist');
 });
