@@ -2,4 +2,4 @@ bases:
   - ../../base
 patchesStrategicMerge:
   - deployment.yaml
-  # - database-connection-sealed-secret.yaml
+  - mapping.yaml
