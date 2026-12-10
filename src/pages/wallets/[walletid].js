@@ -6,7 +6,6 @@ import Grid from '@mui/material/Grid';
 import Portal from '@mui/material/Portal';
 import Typography from '@mui/material/Typography';
 import log from 'loglevel';
-import { marked } from 'marked';
 import moment from 'moment';
 import { useRouter } from 'next/router';
 import React, { useEffect } from 'react';
@@ -15,6 +14,7 @@ import FeaturedTreesSlider from 'components/FeaturedTreesSlider';
 import HeadTag from 'components/HeadTag';
 import ImpactSection from 'components/ImpactSection';
 import ProfileCover from 'components/ProfileCover';
+import ProfileText from 'components/ProfileText';
 import TreeSpeciesCard from 'components/TreeSpeciesCard';
 import Crumbs from 'components/common/Crumbs';
 import CustomCard from 'components/common/CustomCard';
@@ -35,6 +35,7 @@ import { useMapContext } from 'mapContext';
 import { getWalletById, getSpeciesByWalletId } from 'models/api';
 import gotoInitialView from 'models/mapView';
 import * as pathResolver from 'models/pathResolver';
+import profileTextHtml from 'models/profileText';
 import { requestAPI, wrapper } from 'models/utils';
 
 const placeholderText = `Lorem ipsum dolor sit amet consectetur adipisicing elit. Culpa iusto
@@ -394,13 +395,7 @@ export default function Wallet(props) {
         <Typography sx={{ mt: [2.5, 5] }} variant="h4">
           About the Wallet
         </Typography>
-        <Typography
-          sx={{ mt: [2.5, 5] }}
-          variant="body2"
-          dangerouslySetInnerHTML={{
-            __html: marked.parse(wallet.about || 'NO DATA YET'),
-          }}
-        />
+        <ProfileText html={wallet.aboutHtml} sx={{ mt: [2.5, 5] }} />
         <Divider
           varian="fullwidth"
           sx={{
@@ -433,8 +428,10 @@ async function serverSideData(params) {
     })(),
   ]);
 
+  const aboutHtml = await profileTextHtml(wallet.about);
+
   return {
-    wallet,
+    wallet: { ...wallet, aboutHtml },
     species: species?.species ?? [],
     tokens: tokens ?? null,
     tokenRegionCount: tokenRegionCount ?? [],

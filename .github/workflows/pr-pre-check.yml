@@ -358,7 +358,7 @@ jobs:
       REPO: ${{ github.repository }}
 
     steps:
-      # Only a run of the two PR workflows of main, from the fork of the PR,
+      # Only a run of the three PR workflows of main, from the fork of the PR,
       # at the commit that the pre-check read. A new workflow with the trigger
       # pull_request needs a line here; until then its runs wait.
       - name: Find the waiting runs
@@ -384,7 +384,8 @@ jobs:
               and .conclusion == "action_required"
               and .head_repository.full_name == $fork
               and (.path == ".github/workflows/pull-request-ci.yml"
-                or .path == ".github/workflows/baseline-guard.yml"))
+                or .path == ".github/workflows/baseline-guard.yml"
+                or .path == ".github/workflows/codeql.yml"))
             | .id]' "${runs}")"
           echo "Waiting runs of commit ${SHA}: ${ids}"
           echo "ids=${ids}" >> "${GITHUB_OUTPUT}"

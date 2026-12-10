@@ -9,9 +9,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Map } from 'treetracker-web-map-core';
 import { useMapContext } from 'mapContext';
 import { getTreeById } from 'models/api';
+import guardNearestRequests from 'models/nearestGuard';
 import * as pathResolver from 'models/pathResolver';
 import { getEnv } from 'models/runtimeEnv';
-// import { parseMapName } from '../models/utils';
 
 // const MOBILE_WIDTH = 960;
 
@@ -29,13 +29,6 @@ function getParameters() {
         }, {})) ||
     {};
   log.info('getParameters:', parameters);
-  // if (!parameters.map_name) {
-  //   const map_name = parseMapName(window.location.hostname);
-  //   if (map_name) {
-  //     log.info('Got map name from domain');
-  //     parameters.map_name = map_name;
-  //   }
-  // }
   return parameters;
 }
 
@@ -182,6 +175,9 @@ function MapComponent() {
       queryApiServerUrl: process.env.NEXT_PUBLIC_API,
       filters: UNSET_FILTERS,
     });
+    // No nearest tree request at a fractional zoom, and no unhandled
+    // rejection when one fails (src/models/nearestGuard.js).
+    guardNearestRequests(map);
     // the route, not the address: the same check as in `pages/_app.js`
     const isAdmin = /^\/admin(\/|$)/.test(router.pathname);
     if (!isAdmin) {
@@ -238,13 +234,10 @@ function MapComponent() {
   useEffect(() => {
     log.debug('init timeline');
     // if there are any other filter, like wallet, then close the timeline
-    // or if the SubDomain is freetown.treetracker also hide timeline
     if (
       window.location.search.match(
         /(wallet=|userid=|treeid=|flavor=|token=|tree_name=|map_name=)/,
       )
-      // ) ||
-      // parseMapName(window.location.hostname) === 'freetown'
     ) {
       return;
     }

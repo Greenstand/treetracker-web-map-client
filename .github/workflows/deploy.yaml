@@ -101,34 +101,21 @@ jobs:
           FOLDER: ${{ steps.channel.outputs.CHANNEL == 'master' && 'deployment' || format('deployment-{0}', steps.channel.outputs.CHANNEL) }}
           REPO: ${{ github.event.repository.name }}
           VERSION_TO_DEPLOY: ${{ inputs.version }}
-      - name: Resolve the secrets name
-        run: echo "SECRET_KEY=$( echo `node -e 'console.log({dev:"DEV_DIGITALOCEAN_TOKEN",prod:"DIGITALOCEAN_PRODUCTION_TOKEN",test:"TEST_DIGITALOCEAN_TOKEN"}[process.env.ENV_TO_DEPLOY])'`)" >> $GITHUB_OUTPUT
-        id: do_secrets_name
-        env:
-          ENV_TO_DEPLOY: ${{ github.event.inputs.env }}
-      - name: Print digitalocean token name
-        run: echo "$SECRET_KEY"
-        env:
-          SECRET_KEY: ${{ steps.do_secrets_name.outputs.SECRET_KEY }}
+      # The DigitalOcean token and the cluster name of the chosen environment,
+      # each by its secret name, as in the other deploy workflows. The first
+      # step checked that env is dev, test or prod. A secret that is not set
+      # gives an empty value, never the value of another environment, and the
+      # step that uses it fails.
       - name: Install doctl for kubernetes
         uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f # v2.5.2
         with:
-          token: ${{ secrets[ steps.do_secrets_name.outputs.SECRET_KEY ] }}
-      - name: Resolve cluster name
-        run: echo "SECRET_KEY=$( echo `node -e 'console.log({dev:"DEV_CLUSTER_NAME",prod:"PRODUCTION_CLUSTER_NAME",test:"TEST_CLUSTER_NAME"}[process.env.ENV_TO_DEPLOY])'`)" >> $GITHUB_OUTPUT
-        id: cluster_secrets_name
-        env:
-          ENV_TO_DEPLOY: ${{ github.event.inputs.env }}
-      - name: Print cluster name
-        run: echo "$SECRET_KEY"
-        env:
-          SECRET_KEY: ${{ steps.cluster_secrets_name.outputs.SECRET_KEY }}
+          token: ${{ inputs.env == 'prod' && secrets.DIGITALOCEAN_PRODUCTION_TOKEN || inputs.env == 'test' && secrets.TEST_DIGITALOCEAN_TOKEN || inputs.env == 'dev' && secrets.DEV_DIGITALOCEAN_TOKEN || '' }}
       - name: Save DigitalOcean kubeconfig
         run: doctl kubernetes cluster kubeconfig save "$CLUSTER_NAME"
         env:
-          CLUSTER_NAME: ${{ secrets[ steps.cluster_secrets_name.outputs.SECRET_KEY ] }}
+          CLUSTER_NAME: ${{ inputs.env == 'prod' && secrets.PRODUCTION_CLUSTER_NAME || inputs.env == 'test' && secrets.TEST_CLUSTER_NAME || inputs.env == 'dev' && secrets.DEV_CLUSTER_NAME || '' }}
       - name: Resolve overlay name
-        run: echo "OVERLAY_FOLDER=$( echo `node -e 'console.log({dev:"development",prod:"prod",test:"test"}[process.env.ENV_TO_DEPLOY])'`)" >> $GITHUB_OUTPUT
+        run: echo "OVERLAY_FOLDER=$(node -e 'console.log({dev:"development",prod:"prod",test:"test"}[process.env.ENV_TO_DEPLOY])')" >> "$GITHUB_OUTPUT"
         env:
           ENV_TO_DEPLOY: ${{ github.event.inputs.env }}
         id: overlay_folder
