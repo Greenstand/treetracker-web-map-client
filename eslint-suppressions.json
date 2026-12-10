@@ -447,9 +447,6 @@
   "src/pages/_app.js": {
     "@eslint-community/eslint-comments/require-description": {
       "count": 3
-    },
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/pages/_document.js": {
