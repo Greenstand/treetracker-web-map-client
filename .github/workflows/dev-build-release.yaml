@@ -137,25 +137,43 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+
+      - name: Select deployment configuration
+        run: |
+          if [ "$GITHUB_REF_NAME" = "v2" ]; then
+            echo "DEPLOYMENT_FOLDER=deployment-alpha" >> "$GITHUB_ENV"
+            echo "IMAGE_SUFFIX=" >> "$GITHUB_ENV"
+          else
+            echo "DEPLOYMENT_FOLDER=deployment" >> "$GITHUB_ENV"
+            echo "IMAGE_SUFFIX=-dev" >> "$GITHUB_ENV"
+          fi
+
       - name: Install kustomize
-        # Pin the version so the installer fetches a specific release tag
         run: curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash -s -- 5.4.3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Run kustomize
-        run: (cd deployment/base && ../../kustomize edit set image "greenstand/treetracker-web-map-client=greenstand/${REPO}-dev:${VERSION}")
+
+      - name: Update image version
+        run: |
+          (cd "$DEPLOYMENT_FOLDER/base" && ../../kustomize edit set image \
+            "greenstand/$REPO=greenstand/$REPO$IMAGE_SUFFIX:$VERSION")
         env:
           REPO: ${{ github.event.repository.name }}
           VERSION: ${{ needs.release.outputs.bumped_version }}
+
       - name: Install doctl for kubernetes
         uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f # v2.5.2
         with:
           token: ${{ secrets.DEV_DIGITALOCEAN_TOKEN }}
+
       - name: Save DigitalOcean kubeconfig
         run: doctl kubernetes cluster kubeconfig save "$CLUSTER_NAME"
         env:
           CLUSTER_NAME: ${{ secrets.DEV_CLUSTER_NAME }}
+
       - name: Update kubernetes resources
-        run: ./kustomize build deployment/overlays/development | kubectl apply -n "$K8S_NAMESPACE" --wait -f -
+        run: |
+          ./kustomize build "$DEPLOYMENT_FOLDER/overlays/development" |
+            kubectl apply -n "$K8S_NAMESPACE" --wait -f -
         env:
           K8S_NAMESPACE: ${{ secrets.K8S_NAMESPACE }}
