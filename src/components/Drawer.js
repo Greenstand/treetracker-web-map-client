@@ -224,7 +224,9 @@ export default function Drawer(props) {
           height: 300,
           transition: 'transform 225ms cubic-bezier(0, 0, 0.2, 1) 0ms',
           transform: 'translateY(45px)',
-          zIndex: '998',
+          // Above the layout panel (z-index 999) that can wrap the map on a
+          // phone, so the closed drawer can still be opened.
+          zIndex: '1000',
         }}
       >
         <Box
