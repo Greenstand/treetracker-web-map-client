@@ -1,4 +1,5 @@
 import { Alert, Button } from '@mui/material';
+import * as Sentry from '@sentry/nextjs';
 import log from 'loglevel';
 import { useRouter } from 'next/router';
 import React from 'react';
@@ -51,10 +52,25 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     const { name } = this.props;
+    const route = typeof window !== 'undefined' ? window.location.href : null;
+
     log.error(`[ErrorBoundary:${name}]`, error?.message, {
-      route: typeof window !== 'undefined' ? window.location.href : null,
+      route,
       stack: error?.stack,
       componentStack: info?.componentStack,
+    });
+
+    Sentry.withScope((scope) => {
+      scope.setTag('error_boundary', name || 'unnamed');
+      scope.setContext('react', {
+        componentStack: info?.componentStack,
+      });
+
+      if (route) {
+        scope.setExtra('route', route);
+      }
+
+      Sentry.captureException(error);
     });
   }
 

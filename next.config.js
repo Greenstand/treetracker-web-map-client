@@ -1,8 +1,8 @@
 /* eslint-disable require-await */
-
+const { withSentryConfig } = require('@sentry/nextjs');
 const withImages = require('next-images');
 
-module.exports = {
+const nextConfig = {
   ...withImages(),
   experimental: {
     isrMemoryCacheSize: 0,
@@ -114,3 +114,14 @@ module.exports = {
     return config;
   },
 };
+
+module.exports = withSentryConfig(
+  nextConfig,
+  {
+    silent: true,
+    dryRun: true,
+  },
+  {
+    hideSourceMaps: true,
+  },
+);
